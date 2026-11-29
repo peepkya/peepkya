@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Caregiver crisis support</title>
+    <style>
+      body { font: 1rem/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 42rem; padding: 1rem; }
+      textarea { box-sizing: border-box; display: block; min-height: 7rem; width: 100%; }
+      button { font: inherit; margin-top: 1rem; min-height: 2.75rem; }
+      :focus-visible { outline: 3px solid #185abc; outline-offset: 2px; }
+      [aria-live] { border-inline-start: .25rem solid #185abc; padding-inline-start: 1rem; }
+      .support-message { white-space: pre-line; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Caregiver crisis support</h1>
+      <p>This is an AI tool, not a human counselor or emergency service.</p>
+    </header>
+    <main>
+      {% if needs_session %}
+      <p>Use your secure caregiver session to access crisis support.</p>
+      {% else %}
+      {% if support_text %}
+      <section aria-live="assertive">
+        <h2>Support</h2>
+        <p class="support-message">{{ support_text }}</p>
+        {% if helplines %}
+        <h3>Call a verified local support line</h3>
+        <ul>
+          {% for helpline in helplines %}
+          <li><a href="tel:{{ helpline.phone_number }}">{{ helpline.name }}: {{ helpline.phone_number }}</a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </section>
+      {% endif %}
+      <form method="post" action="/crisis">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="message">What is happening?</label>
+        <textarea id="message" name="message" maxlength="4000" required></textarea>
+        <button type="submit">Get crisis support</button>
+      </form>
+      {% endif %}
+    </main>
+  </body>
+</html>

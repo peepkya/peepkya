@@ -21,9 +21,11 @@ class Settings:
     pii_encryption_key: str | None
     crisis_resources_file: str | None
     coordinator_alert_url: str | None
+    coordinator_alert_token: str | None
     whatsapp_access_token: str | None
     whatsapp_verify_token: str | None
     whatsapp_app_secret: str | None
+    sms_webhook_secret: str | None
 
     @classmethod
     def from_environment(cls, environ: Mapping[str, str] | None = None) -> Settings:
@@ -46,9 +48,11 @@ class Settings:
             pii_encryption_key=values.get("PII_ENCRYPTION_KEY") or None,
             crisis_resources_file=values.get("CRISIS_RESOURCES_FILE") or None,
             coordinator_alert_url=values.get("COORDINATOR_ALERT_URL") or None,
+            coordinator_alert_token=values.get("COORDINATOR_ALERT_TOKEN") or None,
             whatsapp_access_token=values.get("WHATSAPP_ACCESS_TOKEN") or None,
             whatsapp_verify_token=values.get("WHATSAPP_VERIFY_TOKEN") or None,
             whatsapp_app_secret=values.get("WHATSAPP_APP_SECRET") or None,
+            sms_webhook_secret=values.get("SMS_WEBHOOK_SECRET") or None,
         )
         settings.validate_for_environment()
         return settings

@@ -6,7 +6,12 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Protocol
 
-from src.agents.safety_guard import AssessmentStatus, RiskCategory, SafetyGuard
+from src.agents.safety_guard import (
+    AssessmentStatus,
+    RiskCategory,
+    SafetyAssessment,
+    SafetyGuard,
+)
 from src.models.crisis import CrisisPlan, Strategy, VerifiedHelpline
 from src.services.coordinator_alerts import AlertOutcome
 from src.services.crisis_resources import CrisisResourceDirectory
@@ -74,6 +79,8 @@ class DefaultCrisisCoach:
 
 
 class CrisisFlow:
+    AI_DISCLOSURE = "AI assistant, not a human counselor."
+
     def __init__(
         self,
         *,
@@ -95,14 +102,27 @@ class CrisisFlow:
         plan: CrisisPlan | None,
     ) -> CrisisResponse:
         assessment = self._safety_guard.assess(message)
+        return self.handle_assessment(
+            assessment,
+            region=region,
+            plan=plan,
+        )
 
+    def handle_assessment(
+        self,
+        assessment: SafetyAssessment,
+        *,
+        region: str,
+        plan: CrisisPlan | None,
+    ) -> CrisisResponse:
         if assessment.status is AssessmentStatus.DETECTED:
             return self._escalate(region=region, categories=assessment.categories)
 
         if assessment.status is AssessmentStatus.UNCERTAIN:
             return CrisisResponse(
                 status=assessment.status,
-                text=(
+                text=f"{self.AI_DISCLOSURE} "
+                + (
                     "Are you and your loved one physically safe right now? "
                     "If anyone is in immediate danger, contact local emergency services."
                 ),
@@ -111,7 +131,8 @@ class CrisisFlow:
         if plan is None:
             return CrisisResponse(
                 status=assessment.status,
-                text=(
+                text=f"{self.AI_DISCLOSURE} "
+                + (
                     "I don't have a confirmed crisis plan to personalize these steps. "
                     "Are you and your loved one physically safe right now?"
                 ),
@@ -120,7 +141,9 @@ class CrisisFlow:
         steps = self._coach.respond(plan)
         if len(steps) != 3:
             raise ValueError("The crisis coach must return exactly three steps.")
-        text = "\n".join(f"{index}. {step}" for index, step in enumerate(steps, start=1))
+        text = self.AI_DISCLOSURE + "\n" + "\n".join(
+            f"{index}. {step}" for index, step in enumerate(steps, start=1)
+        )
         if len(text.split()) > 50:
             raise ValueError("Crisis-mode response exceeds the 50-word limit.")
 
@@ -151,7 +174,10 @@ class CrisisFlow:
         }[escalation_status]
 
         if available_helplines:
-            prefix = "This may be an emergency. Contact a verified local helpline now."
+            prefix = (
+                f"{self.AI_DISCLOSURE} "
+                "This may be an emergency. Contact a verified local helpline now."
+            )
             displayed_helplines: list[VerifiedHelpline] = []
             for helpline in available_helplines:
                 candidate_helplines = (*displayed_helplines, helpline)
@@ -171,7 +197,7 @@ class CrisisFlow:
         else:
             helplines = ()
             text = (
-                "No verified local crisis helpline is configured. "
+                f"{self.AI_DISCLOSURE} No verified local crisis helpline is configured. "
                 f"If anyone is in immediate danger, contact local emergency services now. {alert_text}"
             )
 
