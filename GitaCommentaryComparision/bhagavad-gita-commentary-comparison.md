@@ -1,4 +1,4 @@
-# Bhagavad Gita: Madhva and Shankara — Comparative Reading
+# Bhagavad Gita: Madhva and Shankara — Comparative Reading 
 
 **Status:** Research draft  
 **Scope:** Verse-by-verse comparison of Madhvacharya's *Gita Tatparya Nirnaya*
