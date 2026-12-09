@@ -1,1 +1,0 @@
-"""Authenticated inbound message webhooks."""

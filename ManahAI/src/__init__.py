@@ -1,1 +1,0 @@
-"""ManahAI caregiver support application."""
